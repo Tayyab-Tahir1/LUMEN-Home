@@ -1,268 +1,306 @@
 <div align="center">
 
-<img src="docs/assets/banner.png" alt="Lumen Home — the energy brain of a solar + battery + EV home" width="100%">
+<img src="docs/assets/banner@2x.png" alt="Lumen Home: a front-view house with solar on the roof feeding the home, the wall battery and the car through the Lumen hub, while the grid is idle" width="100%">
 
 <br>
 
-**The energy brain of a solar + battery + EV home: every kilowatt, the month's bill, and how long the lights stay on.**
-
+[![TypeScript 6](https://img.shields.io/badge/TypeScript-6.0-3178c6?style=flat-square&logo=typescript&logoColor=white)](config/tsconfig.base.json)
+[![Node ≥ 22.12](https://img.shields.io/badge/Node-%E2%89%A5_22.12-339933?style=flat-square&logo=nodedotjs&logoColor=white)](package.json)
+[![React 19](https://img.shields.io/badge/React-19-149eca?style=flat-square&logo=react&logoColor=white)](src/web/)
+[![Vite 8](https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white)](config/vite.config.ts)
+[![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white)](src/web/app/brand/tokens.css)
+[![WebSocket](https://img.shields.io/badge/ws-4_Hz_hub-1d1a17?style=flat-square)](src/server/hub.ts)
 <br>
-
-[![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178c6?style=for-the-badge&logo=typescript&logoColor=white)](config/tsconfig.base.json)
-[![React 19](https://img.shields.io/badge/React-19-149eca?style=for-the-badge&logo=react&logoColor=white)](src/web/)
-[![Node 24](https://img.shields.io/badge/Node-24-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](package.json)
-[![Tailwind 4](https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?style=for-the-badge&logo=tailwindcss&logoColor=white)](src/web/app/brand/)
-
-[![Tests](https://img.shields.io/badge/tests-683_passing-2fa84f?style=flat-square)](tests/)
+[![Tests](https://img.shields.io/badge/tests-683-2fa84f?style=flat-square&logo=vitest&logoColor=white)](tests/)
+[![Playwright](https://img.shields.io/badge/e2e-Playwright-2ead33?style=flat-square&logo=playwright&logoColor=white)](tests/e2e/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-7c8797?style=flat-square)](LICENSE)
 
 </div>
 
----
+## What it is
 
-## The problem
+Lumen Home is a household energy system for a home with solar panels, a wall battery and an electric car. A physics
+engine models the house minute by minute, plans the battery and the car 36 hours ahead, and streams the result
+over a WebSocket to a desktop dashboard, a phone app and an operator console.
 
-Solar-plus-battery-plus-EV homes are becoming normal — and they are flying blind. The panels make power the meter
-never sees used well, the battery cycles on a factory default, the car charges the moment it is plugged in
-whatever the price is doing, and when the grid goes down nobody in the house knows whether that means twenty
-minutes or two days. The hardware got smart. Nothing is running it.
+**Contents:** [Features](#features) · [Architecture](#architecture) · [The engine](#the-engine) ·
+[Run it](#run-it) · [Scenario console](#scenario-console) · [Development](#development) · [Licence](#licence)
 
-## What Lumen Home does
+## Features
+
+### Live power flows, the weather sky and hover cards
+
+The dashboard's hero is an isometric house. Every flow is drawn along its cable in the colour of its **source**
+(solar amber, battery green, car blue, grid graphite) and moves at a speed that follows its kW, from the
+snapshot the server sends four times a second. The sky follows the sun's real elevation for the city and the
+chosen weather: sun, cumulus, rain, snow on the roof and garden. Hovering a part opens a card with its numbers;
+clicking opens its drawer.
+
+<img src="docs/assets/screens/desktop-home-day-1920x1080.png" alt="Desktop home at 12:30 in Tallinn, 1920 × 1080: solar at 6.0 kW charging the car and running the house" width="100%">
 
 <table>
-<tr><td width="50%" valign="top">
-
-### See every kilowatt
-The dashboard's hero is a live house: solar, battery, EV and grid, with power flowing between them in the
-colour of its source, updating four times a second. Click anything — the battery, the car, a room — for the
-numbers behind it.
-
-<img src="docs/assets/screens/desktop-drawer-battery-1440x900.png" alt="Desktop dashboard with the battery drawer open" width="100%">
-
-</td><td width="50%" valign="top">
-
-### Save automatically
-A day-ahead optimiser plans battery and EV charging against real tariff shapes — Nord Pool day-ahead spot,
-Spanish PVPC periods, Ukrainian two-zone pricing — and explains every move in plain language with the euros or
-hryvnia it saved.
-
-<img src="docs/assets/screens/desktop-plan-1440x900.png" alt="Plan page with the forecast bands and AI plan timeline" width="100%">
-
-</td></tr>
-<tr><td width="50%" valign="top">
-
-### Stay powered in a blackout
-The moment the grid drops, the house measures how long it can run — as-is, with smart load shedding, and with
-the EV plugged in as a second battery — and sheds comfort loads on its own to reach sunrise or the announced
-restore time.
-
-<img src="docs/assets/screens/desktop-home-island-1440x900.png" alt="Desktop dashboard in island mode during an outage" width="100%">
-
-</td><td width="50%" valign="top">
-
-### Ask Lumen
-A chat panel answers straight from the live state of the house — "how long can we run on battery tonight?",
-"why is the car charging now?" — and proposes actions (change the reserve, boost the car) that only take effect
-once you tap confirm.
-
-<img src="docs/assets/screens/mobile-home-grid-390x844.png" alt="Phone app home tab with the live power-flow diagram" width="46%">
-
-</td></tr>
+<tr>
+<td width="33%"><img src="docs/assets/screens/desktop-hover-battery-1440x900.png" alt="Hover card over the wall battery: 46 %, idle, reserve 20 %"></td>
+<td width="33%"><img src="docs/assets/screens/desktop-rain-1440x900.png" alt="The same house under rain: grey sky and 1.9 kW of solar"></td>
+<td width="33%"><img src="docs/assets/screens/desktop-snow-1440x900.png" alt="Peak-winter day at minus 7 °C with snow on the roof, the panels, the ledges and the garden"></td>
+</tr>
+<tr>
+<td align="center"><sub>Hover card on the battery (in-app HTML, follows the pointer).</sub></td>
+<td align="center"><sub>Rain: the sky, the solar and the forecast drop.</sub></td>
+<td align="center"><sub>Peak winter, −7 °C: snow on the panels, 0.0 kW of solar.</sub></td>
+</tr>
 </table>
 
-## Headline results
+Events open a notice in the hero's corner. After six seconds it folds into a pill, and a click opens it again.
 
-Captured live from the running product with [`scripts/capture/numbers.mjs`](scripts/capture/numbers.mjs) — it
-connects over the same WebSocket the operator console uses, drives the scenario, and prints the table below
-verbatim. Nothing here is estimated.
+<table>
+<tr>
+<td width="50%"><img src="docs/assets/screens/desktop-notice-open.png" alt="Hero notice open: Right now, solar is charging the car and running the house"></td>
+<td width="50%"><img src="docs/assets/screens/desktop-notice-pill.png" alt="The same notice folded into its Right now pill"></td>
+</tr>
+</table>
 
-### Blackout autonomy — Tallinn, winter night, 20:00
+### The 24 h forecast
 
-| | As-is (no help) | Smart shedding | + the car (V2H) |
-|---|---|---|---|
-| Hours the house stays powered | **2.3 h** | **19.3 h** | **20.8 h** |
+Under the house, the next 24 hours: solar and home-use forecasts with their P10–P90 range, the measured values
+so far, the import price, cheap and peak hours, and the plan's battery and car blocks. Every mark has a legend
+entry below the chart.
 
-Captured live at 20:00 local, weather "overcast", goal "sunrise" (reaches: no / yes / yes).
+<img src="docs/assets/screens/desktop-forecast-24h.png" alt="Next 24 hours chart with solar forecast, home use, price and plan blocks, and the full legend below" width="100%">
 
-### Projected monthly bill vs without Lumen — average day, per city
+### The AI plan
 
-| City | With Lumen (projected) | Without Lumen | Saved | |
-|---|---|---|---|---|
-| Tallinn | €20.27/mo | €41.68/mo | €21.42/mo | **51%** |
-| Helsinki | €32.85/mo | €46.77/mo | €13.91/mo | **30%** |
-| Valencia | €21.03/mo | €28.95/mo | €7.92/mo | **27%** |
-| Lviv | ₴301.70/mo | ₴572.49/mo | ₴270.79/mo | **47%** |
+The Plan page is the optimiser's board: forecast bands, battery and car schedules, and the state of charge they
+lead to over 36 hours. The strategy picker switches between Smart, Self-consumption and Backup. Each automated
+move lands in the decision feed with the number that triggered it and what it saved, in euros.
 
-### 12-month totals — Tallinn
+<img src="docs/assets/screens/desktop-plan-1440x900.png" alt="Plan page with the 36 h plan board" width="100%">
 
-| | With Lumen | Without Lumen | Saved |
-|---|---|---|---|
-| Annual bill (12 months, seeded history) | €1,014.36 | €1,565.46 | €551.10 (**35%**) |
-| PV produced | 9,861 kWh | — | — |
-| Grid imported | 6,627 kWh | — | — |
+### Bill and history
 
-_Full output: [`docs/assets/headline-numbers.md`](docs/assets/headline-numbers.md)._
+The month-to-date bill, the projected month with its range, the same month without Lumen, and 12 months of
+history built from the city's weather and tariff.
 
-## The intelligence inside
+<img src="docs/assets/screens/desktop-bill-1440x900.png" alt="Bill page with the projected month, the comparison without Lumen and 12 months of history" width="100%">
 
-Lumen Home runs a **physics-based digital twin of the house** — solar geometry and a PVGIS-calibrated PV model,
-an RC heat-pump thermal model, and a tariff engine covering Nord Pool day-ahead, Spanish PVPC and Ukrainian
-two-zone pricing — and plans against it, live:
+### Blackout island mode and autonomy
 
-- **DP optimiser** — a two-dimensional dynamic program over battery and EV state of charge, 36 hours ahead in
-  30-minute steps, re-solved in under 25 ms whenever the forecast or the plan drifts.
-- **Storm Guard** — on a storm warning, pre-charges the battery to 100% and the EV to its storm target before
-  the wind hits, and says so.
-- **Outage shedding, three levels** — the instant the grid drops, Lumen reports how long the house lasts as-is,
-  with smart shedding of comfort loads, and with the EV plugged in as backup, and re-checks every 15 minutes of
-  house time.
-- **P10–P90 forecasts** — solar, load and price bands, not single lines, so the plan board shows what it is
-  actually betting on.
-- **Self-explaining decisions** — every automated action in the feed states what Lumen did, the number that
-  triggered it, and what it gained, in the house's own currency.
-- **Ask Lumen** — an OpenAI-backed assistant that answers from the live state and proposes whitelisted actions;
-  every proposal needs a tap to confirm before anything changes, and it still answers useful questions offline
-  if the key or the network is unavailable.
+When the grid drops, the house islands. The dashboard keeps the real day sky and marks the outage with the red
+**Island mode** pill, a **Grid down** badge, a dashed service wire and an **On backup** tag. Lumen computes how
+long the house lasts three ways (as it is, with smart load shedding, and with the car as a second battery) and
+sheds comfort loads to reach sunrise or the announced restore time. The Backup page shows the autonomy bars, the
+shedding levels, load tiers, Storm Guard and the outage history.
 
-## Four homes, four climates
+<table>
+<tr>
+<td width="50%"><img src="docs/assets/screens/desktop-island-day-1440x900.png" alt="Island mode at midday: red Island mode pill, Grid down badge, dashed grid wire and On backup tag under a clear sky"></td>
+<td width="50%"><img src="docs/assets/screens/desktop-backup-1440x900.png" alt="Backup page with autonomy bars, shedding levels and Storm Guard"></td>
+</tr>
+<tr>
+<td align="center"><sub>A daytime outage: solar charges the battery while the grid is down.</sub></td>
+<td align="center"><sub>Backup: three autonomy numbers, shedding levels, load tiers.</sub></td>
+</tr>
+</table>
 
-The same engine runs four households with independently calibrated hardware, PVGIS-anchored solar yield and a
-tariff engine matched to the local market:
+### Ask Lumen
 
-| City | PV | Battery | EV | Tariff |
-|---|---|---|---|---|
-| **Tallinn** (default, venue city) | 10.0 kWp → 9,550 kWh/yr | 15 kWh usable, 8 kW, 90% RTE | VW ID.4 Pro, 77 kWh | Nord Pool day-ahead (EE), 15-min |
-| **Helsinki** | 9.0 kWp → 8,770 kWh/yr | 13.5 kWh usable, 11.5 kW, 89% RTE | Kia EV9, 96 kWh | Nord Pool day-ahead (FI), 15-min |
-| **Valencia** | 5.5 kWp → 8,970 kWh/yr | 10 kWh usable, 5 kW, 92% RTE | Renault 5 E-Tech, 52 kWh | PVPC 2.0TD, 3 daily periods |
-| **Lviv** | 6.0 kWp → 6,500 kWh/yr | 16 kWh usable, 8 kW, 91% RTE | Nissan Leaf e+, 59 kWh | Two-zone, 4.32 / 2.16 UAH/kWh + scheduled outages |
+A chat drawer that answers from the live state of the house. With an OpenAI key it uses tool calls. Without one,
+or when the API fails, deterministic offline answers cover battery runtime, the plan, the bill and outages.
+Proposed actions (reserve, strategy, EV charging) only apply after a tap on confirm.
+
+<img src="docs/assets/screens/desktop-ask-1440x900.png" alt="Ask Lumen drawer answering how long the battery lasts and why the car is charging" width="100%">
+
+### The phone app
+
+`/m` is an installable PWA with five tabs: Home, Energy, Bill, Backup and Ask. The Home tab draws a front-view
+house: the grid pole's service drop, the wall battery with its level, the Lumen hub, a heat pump and the car at
+its wallbox. Every cable runs part → hub → part in the source colour. Tapping a value chip opens that part's
+bottom sheet.
+
+<table>
+<tr>
+<td width="25%"><img src="docs/assets/screens/mobile-home-day.png" alt="Phone Home tab by day"></td>
+<td width="25%"><img src="docs/assets/screens/mobile-snow.png" alt="Phone Home tab in snow"></td>
+<td width="25%"><img src="docs/assets/screens/mobile-island-day.png" alt="Phone Home tab during a daytime outage with Grid down and On backup"></td>
+<td width="25%"><img src="docs/assets/screens/mobile-sheet-battery.png" alt="Phone battery sheet open"></td>
+</tr>
+<tr>
+<td align="center"><sub>Home, by day</sub></td>
+<td align="center"><sub>Snow, peak winter</sub></td>
+<td align="center"><sub>Daytime outage</sub></td>
+<td align="center"><sub>Battery sheet</sub></td>
+</tr>
+<tr>
+<td width="25%"><img src="docs/assets/screens/mobile-energy.png" alt="Phone Energy tab"></td>
+<td width="25%"><img src="docs/assets/screens/mobile-backup.png" alt="Phone Backup tab"></td>
+<td colspan="2" valign="top"><sub>Energy: 30 days or 12 months of supply by source.<br>Backup: autonomy with each shedding level, the load tiers and the outage history.<br><br>Captured at 393 × 852, 3×, as an iPhone with touch.</sub></td>
+</tr>
+<tr>
+<td align="center"><sub>Energy</sub></td>
+<td align="center"><sub>Backup</sub></td>
+<td colspan="2"></td>
+</tr>
+</table>
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  subgraph physics["Physics · src/sim (pure TS, no DOM/Node APIs)"]
-    SOLAR["Solar geometry +<br/>PVGIS-calibrated PV"]
-    LOAD["Heat-pump RC thermal model<br/>+ appliance loads"]
-    TARIFF["Tariff engine<br/>Nord Pool · PVPC · UA two-zone"]
-    FLOW["resolveFlows()<br/>the one dispatch function"]
-    OPT["DP optimiser<br/>battery + EV, 36 h horizon"]
-    OUT["Outage engine<br/>shedding levels · Storm Guard · autonomy"]
-  end
-  subgraph hub["Node · src/server"]
-    HUB["WebSocket hub<br/>4 Hz snapshot + throttled slow state"]
-    CHAT["Ask Lumen<br/>OpenAI tools + offline fallback"]
-    STORY["Story mode"]
-  end
-  subgraph apps["React 19 · src/web"]
-    DESK["Desktop dashboard /"]
-    MOB["Mobile PWA /m"]
-    CONS["Operator console /console"]
-    CONN["Connect · QR /connect"]
-  end
-  SOLAR --> FLOW
-  LOAD --> FLOW
-  TARIFF --> FLOW
-  FLOW --> OPT --> OUT --> HUB
-  HUB <--> DESK
-  HUB <--> MOB
-  HUB <--> CONS
-  HUB --> CONN
-  CONS -. drives scenario .-> HUB
-  CHAT <--> HUB
-  STORY --> HUB
-```
+<img src="docs/assets/diagrams/architecture-readme.png" alt="Lumen Home architecture: the simulation engine, the WebSocket hub and the four web clients" width="100%">
 
-```text
-LUMEN-Home/
-├── Start Lumen.command · Start Lumen.bat · start.sh   one-click launchers (portable Node in .runtime/)
-├── config/               tsconfig.base.json + per-area tsconfigs, vite/vitest/playwright configs, eslint.config.js
-├── scripts/
-│   ├── launcher/        portable-Node bootstrap, build-staleness checks (launch.mjs itself stays in scripts/)
-│   └── capture/         screens.mjs · numbers.mjs — screenshot and numbers tooling
-├── src/
-│   ├── shared/           contract.ts (the wire protocol — single source of truth), format helpers
-│   ├── sim/               the physics engine: solar, PV, loads, tariffs, flows, optimiser, outages, history
-│   ├── server/           HTTP + static + WebSocket hub, Ask Lumen, story mode
-│   └── web/
-│       ├── app/           router, live-state store, brand tokens, ambient sky
-│       ├── components/    flow-house, charts, drawers, ui
-│       ├── desktop/       Home · Energy · Plan · Bill · Backup · Devices
-│       ├── mobile/        phone PWA shell + bottom-tab pages
-│       ├── console/       operator console
-│       └── connect/       projector QR page
-├── tests/{sim,server,web,launcher}/ · tests/e2e/
-└── docs/                  brand-guidelines · assets/
-```
+How one tick flows:
 
-## Quick start
+- **Wall clock.** The hub calls `sim.tick()` every 250 ms ([`hub.ts`](src/server/hub.ts)). The engine advances
+  house time by wall time × speed (1× to 3600×), cut into substeps of at most 60 s ([`engine.ts`](src/sim/engine.ts)).
+- **One substep** ([`step.ts`](src/sim/step.ts)): weather and price truth → scheduled events (outages, storms,
+  EV trips) → re-plan if due → Lumen's dispatch → the without-Lumen baseline → the energy ledger → invariant checks.
+  Every path, including the optimiser and the island forward runs, goes through the one dispatch function in
+  [`flows.ts`](src/sim/flows.ts).
+- **Re-plan.** Every 15 minutes of house time, on any event, or when the battery drifts more than 5 % of its
+  capacity from the plan. The same pass refreshes the P10–P90 forecast and the three autonomy numbers.
+- **Broadcast.** Each tick the hub sends the full snapshot (`snap`) to every client, so about 4 Hz. Slow state
+  (plan, forecast, bill, decisions, history, chat) goes out only when it changed, and each section at most every
+  500 ms.
+- **Role-gated commands.** Each client says `hello` with a role: `desktop`, `mobile` or `console`. Scenario,
+  clock, outage, storm, price-spike, reset and story commands are console-only (`CONSOLE_ONLY` in
+  [`contract.ts`](src/shared/contract.ts)); from any other role the hub answers `forbidden`. Household settings
+  (strategy, reserve, EV, appliances) work from every screen.
+- **Story mode.** [`story.ts`](src/server/story.ts) runs a scripted list of commands through the same path as the
+  console, paced in wall-clock seconds so a story takes the same time at any speed, and broadcasts each caption.
+- **Ask Lumen.** [`chat.ts`](src/server/chat.ts) sends a compact JSON context of the home to OpenAI with a
+  whitelist of tools. With no key, or on any API error, it answers offline from the same context. Proposals wait
+  for a confirm tap before they reach the engine.
+- **One contract.** [`src/shared/contract.ts`](src/shared/contract.ts) defines every wire message and is imported
+  by the server and all four clients.
 
-### Run it — no terminal experience needed
+## The engine
 
-1. **macOS**: double-click **`Start Lumen.command`**. The first time you open this folder, macOS blocks a new
-   script from a plain double-click — right-click the file → **Open**, confirm **Open** in the dialog once, and
-   every run after that is a normal double-click.
-   **Windows**: double-click **`Start Lumen.bat`**.
-2. A terminal window opens and talks you through it:
-   - If Node.js isn't already on this machine, it downloads a private copy into `.runtime/` and verifies its
-     checksum before using it — nothing is installed system-wide.
-   - `Lumen Home: installing components. The first run takes a few minutes…` (skipped on later runs).
-   - `Lumen Home: preparing the app…` (builds once; skipped if nothing changed).
-   - A banner with every address this computer is reachable on, a QR code for a phone, a QR code for the
-     operator console, and `Lumen Home is ready: http://localhost:8080/`.
-3. **Open it on a phone**: scan the QR code, or type the printed `Share this address:` line into the phone's
-   browser — phone and laptop just need to be on the same Wi-Fi or hotspot.
-4. Close the terminal window (or press Ctrl-C in it) to stop Lumen.
+`src/sim` is pure TypeScript with no DOM or Node APIs, so the same code runs in the server and in the tests.
 
-### For developers
+| Model | What it does | Data |
+|---|---|---|
+| Sun and PV | Sun position, clear-sky plane-of-array irradiance, 5-minute clearness per weather, snow on panels | Monthly yield calibrated to **PVGIS v5.3** per city, 14 % system loss |
+| Heat pump and loads | Single-zone RC thermal model of the house, COP by outdoor temperature, per-appliance demand with tiers (critical / essential / comfort) | City climate presets |
+| Tariffs | Import and export prices with VAT and network fees, published-until horizons | **Nord Pool** day-ahead spot for Estonia and Finland (15 min), Spanish **PVPC 2.0TD** periods, **Ukrainian two-zone** 4.32 / 2.16 UAH/kWh with scheduled outage queues |
+| Dispatch | The one function that turns stores, demand and mode into the 11 allowed flows | — |
+| Optimiser | 2-D dynamic programme over battery × EV energy, 72 steps of 30 min (36 h), bilinear value interpolation | Forecast P50 |
+| Forecasts | P10 / P50 / P90 for solar, load and price, with error that shrinks as the target time gets closer | Seeded from the day's truth |
+| Outages | Island forward simulation, shedding level 0–5, three autonomy numbers capped at 72 h, Storm Guard pre-charge | — |
+| History | 12 past months from three representative days, plus the last 30 days simulated one by one | Per city × day type |
 
-```bash
-npm ci          # install (project-local; nothing system-wide)
-npm run dev     # tsx watch — dashboard at http://localhost:8080, hot-reloads on save
-npm run check   # lint + typecheck + unit tests + build — the full gate
-npm run e2e     # Playwright: dashboard, mobile, console, connect, no-console-errors
-```
+Four households, each with its own hardware and market:
 
-`npm run build && PORT=8585 node .build/server.mjs` runs the production bundle standalone — the same path the
-capture scripts in `scripts/capture/` drive to produce this README's screenshots and numbers.
+| City | PV | Battery | EV | Tariff |
+|---|---|---|---|---|
+| **Tallinn** (default) | 10.0 kWp → 9,550 kWh/yr | 15 kWh usable, 8 kW, 90 % RTE | VW ID.4 Pro, 77 kWh | Nord Pool day-ahead (EE), 15-min |
+| **Helsinki** | 9.0 kWp → 8,770 kWh/yr | 13.5 kWh usable, 11.5 kW, 89 % RTE | Kia EV9, 96 kWh | Nord Pool day-ahead (FI), 15-min |
+| **Valencia** | 5.5 kWp → 8,970 kWh/yr | 10 kWh usable, 5 kW, 92 % RTE | Renault 5 E-Tech, 52 kWh | PVPC 2.0TD, 3 daily periods |
+| **Lviv** | 6.0 kWp → 6,500 kWh/yr | 16 kWh usable, 8 kW, 91 % RTE | Nissan Leaf e+, 59 kWh | Two-zone, 4.32 / 2.16 UAH/kWh + scheduled outages |
+
+Every saving Lumen reports is measured against the same house run on default rules without Lumen, simulated side
+by side on the same weather and prices. Captured results: [`docs/assets/headline-numbers.md`](docs/assets/headline-numbers.md).
+
+## Run it
+
+1. **Start it.** macOS: double-click **`Start Lumen.command`**; the first time, right-click it → **Open** →
+   **Open**. Windows: double-click **`Start Lumen.bat`**, and allow the firewall prompt so phones can connect.
+   The first run downloads a private Node.js into `.runtime/` if needed, installs and builds. Later runs start in
+   seconds.
+2. **Read the terminal.** The Lumen mark, one block of addresses per network, a QR code for the phone, a QR code
+   for the console, and the local address:
+
+   <img src="docs/assets/screens/run-terminal.png" alt="The terminal after Start Lumen: addresses, a phone QR code, a console QR code and the local address, with numbered notes" width="100%">
+
+3. **Open the screens.** The dashboard opens in the browser at `http://localhost:8080/`. On a phone on the same
+   Wi-Fi or hotspot, scan the first QR code. Open `/console` in a second window or on a tablet to drive scenarios.
+4. **Stop it.** Press Ctrl+C in the terminal or close the window.
+
+The full guide, with three things to try from the console and troubleshooting, is in
+**[docs/RUN.md](docs/RUN.md)**.
 
 ## Scenario console
 
-`/console` is the operator's dense, dark control surface — everything on it drives the same physics engine every
-customer screen reads from, live:
+`/console` drives the same engine every other screen reads. Every change reaches all connected screens within one
+tick.
 
-| Control | What it does |
-|---|---|
-| **Scenario** | City × day type (average / peak summer / peak winter) × weather (clear / partly cloudy / overcast / rain / snow on panels / storm) |
-| **Clock** | Jump to a local hour, run at 1×–3600×, pause |
-| **Grid** | Start an outage (1 h – 3 d, or until restored), restore it, send a storm warning, spike the price |
-| **Household** | Plug the EV in at a given charge, send it away, boost the sauna/oven/heat pump |
-| **AI** | Switch strategy: off / advise / autopilot |
-| **Story mode** | One click runs a scripted sequence — *Tallinn winter blackout*, *Valencia summer arbitrage*, *Lviv scheduled outages* — paced in real wall-clock seconds so it reads the same at any console clock speed |
-| **Reset** | New random seed, same city/day type |
+<img src="docs/assets/screens/console-1440x900.png" alt="Operator console with the scenario, clock, grid, household, story and reset panels" width="100%">
 
-Every connected screen — the dashboard, phones, the console itself — updates from the same
-broadcast within one tick.
+<details>
+<summary><b>Console controls</b></summary>
 
-## Integrations roadmap
+| Panel | Control | What it does |
+|---|---|---|
+| **Scenario** | City | Tallinn · Helsinki · Valencia · Lviv. Rebuilds the world and keeps the local hour. |
+| | Day type | Average · Peak summer · Peak winter. Peak winter in Tallinn is below zero. |
+| | Weather | Auto · Clear · Partly cloudy · Overcast · **Rain** · Snow on panels · Storm |
+| **Clock** | Play / Pause, speed | 1× · 60× · 300× · 1800× · 3600× |
+| | Jump to | 06 · 09 · 12 · 15 · 18 · 21 · 00. Forward only, up to 24 h, with hourly re-plans on the way. |
+| **Grid** | Outage | 1 h · 4 h · 12 h · 2 d · 3 d · until restored; now, at day or at night |
+| | Restore grid | Ends the outage |
+| | Storm warning | ETA 1 / 3 / 6 h, then no outage or a 1 / 4 / 12 h outage. Storm Guard pre-charges the battery and the car. |
+| | Price spike | ×3 for 2 h, starting now |
+| **Household** | EV arrive | Plugs the car in at 20 / 40 / 60 % |
+| | EV depart | Unplugs the car |
+| | Boosts | Sauna, oven or heat pump forced on |
+| | AI | Smart (AI) · Self-consumption · Backup strategy |
+| **Story mode** | Stories | *Tallinn winter blackout* · *Valencia summer arbitrage* · *Lviv scheduled outages*, or Stop |
+| **Reset** | Reset → Yes, reset | Starts the current city and day type over |
+| **Readout / Clients / URLs** | — | Live numbers, the connected screens and their roles, the addresses and QR codes |
 
-The engine that plans today is the same engine a real install would run against hardware. Not yet wired to
-physical devices — these are the next integrations:
+On the dashboard, each console event opens the **hero notice** (weather, outage, restore, storm, price, story
+caption). It folds into its pill after 6 s; add `?notice-hold` to the URL to keep it open.
 
-- **Inverter** via SunSpec Modbus
-- **Bidirectional EV charger** via OCPP 2.0.1 / ISO 15118-20 (V2H)
-- **Smart meter** via the P1/HAN port
-- **Day-ahead price feeds** (Nord Pool, PVPC) in place of the calibrated tariff model
+</details>
 
-## Author
+## Development
 
-**Tayyab Tahir** — engine, apps, AI and design.
+```bash
+npm ci            # install into node_modules (nothing system-wide)
+npm run dev       # tsx watch: server + dashboard at http://localhost:8080, reloads on save
+npm run build     # vite build of the web apps + esbuild of the server into .build/
+npm start         # the launcher without opening a browser
+npm test          # vitest: sim, server, shared, launcher and web unit tests
+npm run e2e       # Playwright: dashboard, phone, console, connect, no console errors
+npm run lint      # eslint
+npm run typecheck # tsc for every area (sim, server, desktop, console, mobile, web, tooling)
+npm run check     # lint + typecheck + test + build
+```
 
-<div align="center">
+`npm run build && PORT=8585 node .build/server.mjs` runs the production bundle on its own. The capture scripts
+drive that server over the console WebSocket:
+[`scripts/capture/screens.mjs`](scripts/capture/screens.mjs) renders the banner and every image in this README,
+and [`scripts/capture/numbers.mjs`](scripts/capture/numbers.mjs) prints the headline numbers.
 
----
+<details>
+<summary><b>Project layout</b></summary>
 
-Apache-2.0 licensed — see [`LICENSE`](LICENSE).
+```text
+LUMEN-Home/
+├── Start Lumen.command      macOS launcher (runs start.sh)
+├── Start Lumen.bat          Windows launcher (runs scripts/launcher/bootstrap.ps1)
+├── start.sh                 finds or downloads Node into .runtime/, then runs scripts/launch.mjs
+├── config/                  tsconfigs per area, vite, vitest, playwright, eslint
+├── scripts/
+│   ├── launch.mjs           install, build, ask for an optional OpenAI key, start the server
+│   ├── build-server.mjs     esbuild bundle of src/server → .build/server.mjs
+│   ├── launcher/            Windows bootstrap and the launcher's pure helpers
+│   └── capture/             screens.mjs, numbers.mjs and lib/ (banner, terminal, WebSocket client)
+├── src/
+│   ├── shared/              contract.ts (the wire protocol), formatting, fixtures
+│   ├── sim/                 the engine: solar, PV, thermal, tariffs, flows, optimiser, outages
+│   ├── server/              HTTP + static files, WebSocket hub, Ask Lumen, story mode, network banner
+│   └── web/
+│       ├── app/             router, live store, WebSocket client, brand tokens, sky
+│       ├── components/      flow house, weather, charts, drawers, ui
+│       ├── desktop/         Home, Energy, Plan, Bill, Backup, Devices
+│       ├── mobile/          phone PWA: tabs, house figure, sheets, icons
+│       ├── console/         operator console
+│       ├── connect/         connect / QR page
+│       └── assistant/       Ask Lumen drawer
+├── tests/                   sim, server, shared, launcher, web (vitest) and e2e (Playwright)
+└── docs/                    RUN.md, brand-guidelines.md, assets/
+```
 
-<sub>© 2026 Tayyab Tahir</sub>
+</details>
 
-</div>
+## Licence
+
+Apache-2.0, see [`LICENSE`](LICENSE). © 2026 Tayyab Tahir.
