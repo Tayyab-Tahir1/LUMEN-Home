@@ -17,13 +17,26 @@
 
 </div>
 
+## Watch it
+
+<a href="https://github.com/Tayyab-Tahir1/LUMEN-Home/releases/tag/video-2026-09">
+  <img src="docs/assets/video/lumen-home-preview.gif" alt="Lumen Home in motion: morning sun and power flows, a hover card on the solar array, snow piling on the roof, a daytime grid outage in island mode, and the phone app" width="100%">
+</a>
+
+**[Full walkthrough, 4 min (MP4)](https://github.com/Tayyab-Tahir1/LUMEN-Home/releases/download/video-2026-09/lumen-home-walkthrough.mp4)** ·
+**[Short cut, 74 s (MP4)](https://github.com/Tayyab-Tahir1/LUMEN-Home/releases/download/video-2026-09/lumen-home-short.mp4)** ·
+[Release page](https://github.com/Tayyab-Tahir1/LUMEN-Home/releases/tag/video-2026-09)
+
+The walkthrough is 1920 × 1080 with captions and no audio. It follows a day in Tallinn: live flows, hover cards,
+the 24 h forecast, rain and snow, every page, a storm with Storm Guard and a grid outage, Ask Lumen, and the phone app.
+
 ## What it is
 
 Lumen Home is a household energy system for a home with solar panels, a wall battery and an electric car. A physics
 engine models the house minute by minute, plans the battery and the car 36 hours ahead, and streams the result
 over a WebSocket to a desktop dashboard, a phone app and an operator console.
 
-**Contents:** [Features](#features) · [Architecture](#architecture) · [The engine](#the-engine) ·
+**Contents:** [Watch it](#watch-it) · [Features](#features) · [Architecture](#architecture) · [The engine](#the-engine) ·
 [Run it](#run-it) · [Scenario console](#scenario-console) · [Development](#development) · [Licence](#licence)
 
 ## Features
