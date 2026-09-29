@@ -1,0 +1,15 @@
+{
+  // Editor entry only — not used by any npm script (see config/tsconfig.*.json + package.json for the real
+  // per-area typecheck projects). Lets editors that auto-load the root tsconfig.json (e.g. VS Code) navigate
+  // into the actual projects under config/.
+  "files": [],
+  "references": [
+    { "path": "./config/tsconfig.sim.json" },
+    { "path": "./config/tsconfig.server.json" },
+    { "path": "./config/tsconfig.desktop.json" },
+    { "path": "./config/tsconfig.console.json" },
+    { "path": "./config/tsconfig.mobile.json" },
+    { "path": "./config/tsconfig.web.json" },
+    { "path": "./config/tsconfig.tooling.json" }
+  ]
+}

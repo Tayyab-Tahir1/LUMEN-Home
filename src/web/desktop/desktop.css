@@ -1,0 +1,325 @@
+/* Desktop app component styles. Colours come from the brand tokens. A grid outage keeps the normal theme and the
+   real sky; it shows through its own accents (the red state pill, the island headline panel, the hero's backup rim). */
+
+.desktop-root {
+  --color-primary-ink: var(--color-primary);
+  --shadow-card: 0 1px 0 rgb(29 26 23 / 0.03), 0 10px 28px -16px rgb(29 26 23 / 0.18);
+  --color-grid-line: #eee8de;
+  --rail-bg: #f3eee6;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  transition: background-color var(--duration-mode) var(--ease-out-expo), color var(--duration-mode) var(--ease-out-expo);
+}
+
+.lumen-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 18px;
+  box-shadow: var(--shadow-card);
+  color: var(--color-ink);
+  transition: background-color var(--duration-mode) var(--ease-out-expo), border-color var(--duration-mode) var(--ease-out-expo);
+}
+
+.lumen-eyebrow {
+  font-size: 11.5px;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-2);
+}
+
+.lumen-unit {
+  font-family: var(--font-sans);
+  font-size: 0.6em;
+  font-weight: 500;
+  color: var(--color-ink-2);
+  letter-spacing: 0;
+}
+
+/* chips */
+.lumen-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 11.5px;
+  line-height: 18px;
+  font-weight: 500;
+  white-space: nowrap;
+  border: 1px solid var(--color-line);
+  color: var(--color-ink-2);
+}
+.lumen-tier-critical { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-surface); }
+.lumen-tier-essential { background: var(--color-surface-sunk); color: var(--color-ink); }
+.lumen-tier-comfort { background: transparent; }
+.lumen-status-on { color: var(--color-ink); background: var(--color-surface-sunk); }
+.lumen-status-eco { color: var(--color-primary-ink); border-color: color-mix(in srgb, var(--color-primary-ink) 45%, transparent); }
+.lumen-status-deferred { color: var(--color-copper); border-color: color-mix(in srgb, var(--color-copper) 45%, transparent); }
+.lumen-status-shed { background: var(--color-window-dark); border-color: var(--color-window-dark); color: #d9dde4; }
+
+/* segmented control */
+.lumen-segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--color-surface-sunk);
+  border: 1px solid var(--color-line);
+}
+.lumen-segment {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-ink-2);
+  transition: background-color var(--duration-fast), color var(--duration-fast), box-shadow var(--duration-fast);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.lumen-segmented-sm .lumen-segment { padding: 3px 9px; font-size: 12px; }
+.lumen-segment:hover { color: var(--color-ink); }
+.lumen-segment.is-on {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: 0 1px 2px rgb(29 26 23 / 0.12), 0 0 0 1px var(--color-line);
+}
+
+/* switch */
+.lumen-switch {
+  position: relative;
+  flex: none;
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--color-line);
+  transition: background-color var(--duration-normal) var(--ease-out-expo);
+  cursor: pointer;
+}
+.lumen-switch.is-on { background: var(--color-primary); }
+.lumen-switch.is-pending { opacity: 0.7; }
+.lumen-switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  transition: transform var(--duration-normal) var(--ease-out-expo);
+}
+.lumen-switch.is-on .lumen-switch-knob { transform: translateX(18px); }
+
+/* range slider */
+.lumen-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 22px;
+  background: transparent;
+  cursor: pointer;
+}
+.lumen-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--range-accent) 0 var(--range-pct), var(--color-surface-sunk) var(--range-pct) 100%);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+.lumen-range::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--range-accent) 0 var(--range-pct), var(--color-surface-sunk) var(--range-pct) 100%);
+}
+.lumen-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid var(--range-accent);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+}
+.lumen-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid var(--range-accent);
+}
+
+/* buttons */
+.lumen-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color var(--duration-fast), border-color var(--duration-fast), transform var(--duration-fast);
+  cursor: pointer;
+}
+.lumen-btn:active { transform: translateY(1px); }
+.lumen-btn-primary { background: var(--color-primary); color: #fff; }
+.lumen-btn-primary:hover { background: var(--color-primary-dark); }
+.lumen-btn-quiet { border: 1px solid var(--color-line); background: var(--color-surface); color: var(--color-ink); }
+.lumen-btn-quiet:hover { background: var(--color-surface-sunk); }
+
+/* left rail */
+.lumen-rail { background: var(--rail-bg); border-right: 1px solid var(--color-line); }
+.lumen-rail-link {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 64px;
+  padding: 9px 0 7px;
+  border-radius: 12px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--color-ink-2);
+  transition: background-color var(--duration-fast), color var(--duration-fast);
+}
+.lumen-rail-link:hover { color: var(--color-ink); background: color-mix(in srgb, var(--color-surface) 70%, transparent); }
+.lumen-rail-link.is-active { color: var(--color-primary-ink); background: var(--color-surface); box-shadow: var(--shadow-card); }
+.lumen-rail-link.is-active::before {
+  content: '';
+  position: absolute;
+  left: -10px;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--color-primary-ink);
+}
+
+/* scroll areas inside cards */
+.lumen-scroll { scrollbar-width: thin; scrollbar-color: var(--color-line) transparent; }
+
+/* island mode: a slow breath on the grid badge */
+@keyframes lumen-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+.lumen-breathe { animation: lumen-breathe 2.4s ease-in-out infinite; }
+
+@keyframes lumen-toast-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+.lumen-toast { animation: lumen-toast-in var(--duration-normal) var(--ease-out-expo); }
+
+@keyframes lumen-drawer-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.lumen-drawer { animation: lumen-drawer-in var(--duration-normal) var(--ease-out-expo); }
+@keyframes lumen-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.lumen-scrim { animation: lumen-fade-in var(--duration-normal) var(--ease-out-expo); }
+
+/* Hero captions sit over the lawn, not the sky: a sky-toned pill keeps the sky's ink legible in every weather. */
+.hero-caption {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sky-top) 90%, transparent);
+  backdrop-filter: blur(6px);
+  transition: background-color var(--duration-mode, 600ms);
+}
+/* The headline block: the same sky-toned backing, shaped for two lines of text. */
+.hero-caption-block {
+  padding: 8px 14px 10px;
+  border-radius: 16px;
+}
+
+/* Island (grid down): a light red/amber panel with dark ink, legible over any sky; the eyebrow keeps ≥ 4.5:1. */
+.hero-caption-island {
+  --island-ink: #a8282b;
+  padding: 6px 14px 6px 16px;
+  background: color-mix(in srgb, #fff5ee 94%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-crit) 42%, transparent);
+  box-shadow: inset 4px 0 0 var(--color-crit), 0 8px 22px -14px rgb(160 40 43 / 0.45);
+  color: #1d1a17;
+}
+.hero-island-eyebrow { color: var(--island-ink); }
+
+/* The hero's backup rim: a thin red edge and a soft amber inner glow; it never tints the scene. */
+.hero-backup {
+  border-color: color-mix(in srgb, var(--color-crit) 55%, transparent);
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--color-crit) 50%, transparent),
+    inset 0 0 42px -10px color-mix(in srgb, var(--color-warn) 55%, transparent),
+    var(--shadow-card);
+}
+.hero-backup-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 8px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--color-crit) 45%, transparent);
+  background: color-mix(in srgb, #fff5ee 94%, transparent);
+  color: #a8282b;
+  font-weight: 600;
+  backdrop-filter: blur(6px);
+}
+
+/* Hero notice: the card opens on news and folds into a pill (HeroNotice). Transform and opacity only. The slot keeps
+   the card's full size while folded, so the house layout never moves. */
+.hero-notice { pointer-events: none; }
+.hero-notice-slot { position: absolute; top: 0; left: 0; width: max-content; max-width: min(560px, calc(100vw - 48px)); }
+.hero-notice-card {
+  pointer-events: auto;
+  cursor: pointer;
+  transform-origin: 19px 19px;
+  transition: opacity 200ms var(--ease-out-expo), transform 260ms var(--ease-out-expo), visibility 0s;
+}
+.hero-notice[data-state='collapsed'] .hero-notice-card {
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.4);
+  visibility: hidden;
+  transition: opacity 180ms ease-in, transform 240ms var(--ease-out-expo), visibility 0s 240ms;
+}
+.hero-notice-pill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  min-width: 38px;
+  padding: 0 13px 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--color-line);
+  background: color-mix(in srgb, var(--color-surface) 90%, transparent);
+  color: var(--color-ink);
+  font-weight: 600;
+  box-shadow: 0 6px 18px -10px rgb(29 26 23 / 0.45);
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+  transition: opacity 200ms var(--ease-out-expo) 60ms, transform 240ms var(--ease-out-expo) 60ms;
+}
+.hero-notice[data-state='expanded'] .hero-notice-pill { opacity: 0; transform: scale(0.85); transition-delay: 0s; }
+.hero-notice-pill:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.hero-notice[data-state='expanded']:has(.hero-notice-pill:focus-visible) .hero-notice-card { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+/* Island: the folded pill stays red with a gentle pulse, so the outage is always visible. */
+.hero-notice-pill-island {
+  position: relative;
+  border-color: color-mix(in srgb, var(--color-crit) 55%, transparent);
+  background: color-mix(in srgb, #fff5ee 94%, transparent);
+  color: #a8282b;
+}
+.hero-notice-pill-island::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  border: 2px solid var(--color-crit);
+  opacity: 0;
+  animation: hero-notice-pulse 2.2s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes hero-notice-pulse {
+  0% { opacity: 0.55; transform: scale(0.94); }
+  100% { opacity: 0; transform: scale(1.16); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-notice-card, .hero-notice-pill, .hero-notice[data-state='collapsed'] .hero-notice-card { transition: none; }
+  .hero-notice-pill-island::after { animation: none; opacity: 0.45; transform: none; }
+}

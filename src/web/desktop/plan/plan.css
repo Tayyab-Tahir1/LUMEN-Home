@@ -1,0 +1,77 @@
+/* Plan board: SVG text styles and the ink used on full-strength source fills. */
+.plan-board {
+  --plan-on-solid: var(--color-ink);
+  --plan-halo: var(--color-surface);
+}
+
+.plan-tick {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  fill: var(--color-ink-2);
+}
+.plan-tick-day {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  fill: var(--color-ink);
+}
+
+.plan-note {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  fill: var(--color-ink-2);
+  paint-order: stroke;
+  stroke: var(--plan-halo);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.plan-note-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.plan-note-ink {
+  fill: var(--color-ink);
+}
+
+.plan-lane-label {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  pointer-events: none;
+}
+
+.plan-hit {
+  cursor: crosshair;
+  outline: none;
+}
+.plan-hit:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.plan-gutter-tick {
+  position: absolute;
+  right: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-2);
+}
+
+.plan-tooltip {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  transition: transform 90ms linear;
+}
+
+.plan-swatch {
+  display: inline-block;
+  flex: none;
+  width: 18px;
+  height: 10px;
+  border-radius: 3px;
+}

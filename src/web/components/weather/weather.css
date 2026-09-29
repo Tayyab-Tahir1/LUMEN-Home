@@ -1,0 +1,26 @@
+/* Live weather sky: only transform and opacity animate (brand §6). Reduced motion renders a static scene instead.
+   `.wx-anim` carries no style: it marks every animated element (tests assert none exist under reduced motion). */
+
+.wx-layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
+
+.wx-drift { animation: wx-drift var(--dur) ease-in-out var(--delay) infinite alternate; }
+@keyframes wx-drift { from { transform: translateX(0); } to { transform: translateX(var(--drift)); } }
+
+.wx-twinkle { animation: wx-twinkle 3.6s ease-in-out var(--delay) infinite; }
+@keyframes wx-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+.wx-fall { animation: wx-fall var(--dur) linear var(--delay) infinite; }
+@keyframes wx-fall { from { transform: translate(0, 0); } to { transform: translate(var(--dx), var(--dy)); } }
+
+.wx-sway { animation: wx-sway var(--dur) ease-in-out var(--delay) infinite alternate; }
+@keyframes wx-sway { from { transform: translateX(calc(var(--sway) * -1)); } to { transform: translateX(var(--sway)); } }
+
+.wx-flash { animation: wx-flash 950ms linear forwards; opacity: 0; }
+@keyframes wx-flash {
+  0% { opacity: 0; }
+  6% { opacity: 1; }
+  14% { opacity: 0.15; }
+  24% { opacity: 0.8; }
+  60% { opacity: 0.1; }
+  100% { opacity: 0; }
+}

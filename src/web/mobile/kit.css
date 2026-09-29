@@ -1,0 +1,176 @@
+/* Shared component classes the phone app needs from the desktop's stylesheet — `.lumen-card`, chips, segmented
+   controls, switches, ranges, buttons, scrollbars and the small keyframes. Copied from src/web/desktop/desktop.css
+   (S10) so /m no longer imports the desktop's stylesheet with its `.desktop-root` shell and navigation rail. The
+   shared components (drawers, bill/energy cards, controls) use these class names unchanged; keep the two copies
+   in step if a shared component's class changes. */
+
+.lumen-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 18px;
+  box-shadow: var(--shadow-card);
+  color: var(--color-ink);
+  transition: background-color var(--duration-mode) var(--ease-out-expo), border-color var(--duration-mode) var(--ease-out-expo);
+}
+
+.lumen-eyebrow {
+  font-size: 11.5px;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-2);
+}
+
+.lumen-unit {
+  font-family: var(--font-sans);
+  font-size: 0.6em;
+  font-weight: 500;
+  color: var(--color-ink-2);
+  letter-spacing: 0;
+}
+
+/* chips */
+.lumen-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 11.5px;
+  line-height: 18px;
+  font-weight: 500;
+  white-space: nowrap;
+  border: 1px solid var(--color-line);
+  color: var(--color-ink-2);
+}
+.lumen-tier-critical { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-surface); }
+.lumen-tier-essential { background: var(--color-surface-sunk); color: var(--color-ink); }
+.lumen-tier-comfort { background: transparent; }
+.lumen-status-on { color: var(--color-ink); background: var(--color-surface-sunk); }
+.lumen-status-eco { color: var(--color-primary-ink); border-color: color-mix(in srgb, var(--color-primary-ink) 45%, transparent); }
+.lumen-status-deferred { color: var(--color-copper); border-color: color-mix(in srgb, var(--color-copper) 45%, transparent); }
+.lumen-status-shed { background: var(--color-window-dark); border-color: var(--color-window-dark); color: #d9dde4; }
+
+/* segmented control */
+.lumen-segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--color-surface-sunk);
+  border: 1px solid var(--color-line);
+}
+.lumen-segment {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-ink-2);
+  transition: background-color var(--duration-fast), color var(--duration-fast), box-shadow var(--duration-fast);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.lumen-segmented-sm .lumen-segment { padding: 3px 9px; font-size: 12px; }
+.lumen-segment:hover { color: var(--color-ink); }
+.lumen-segment.is-on {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: 0 1px 2px rgb(29 26 23 / 0.12), 0 0 0 1px var(--color-line);
+}
+
+/* switch */
+.lumen-switch {
+  position: relative;
+  flex: none;
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--color-line);
+  transition: background-color var(--duration-normal) var(--ease-out-expo);
+  cursor: pointer;
+}
+.lumen-switch.is-on { background: var(--color-primary); }
+.lumen-switch.is-pending { opacity: 0.7; }
+.lumen-switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  transition: transform var(--duration-normal) var(--ease-out-expo);
+}
+.lumen-switch.is-on .lumen-switch-knob { transform: translateX(18px); }
+
+/* range slider */
+.lumen-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 22px;
+  background: transparent;
+  cursor: pointer;
+}
+.lumen-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--range-accent) 0 var(--range-pct), var(--color-surface-sunk) var(--range-pct) 100%);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+.lumen-range::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--range-accent) 0 var(--range-pct), var(--color-surface-sunk) var(--range-pct) 100%);
+}
+.lumen-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid var(--range-accent);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+}
+.lumen-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid var(--range-accent);
+}
+
+/* buttons */
+.lumen-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color var(--duration-fast), border-color var(--duration-fast), transform var(--duration-fast);
+  cursor: pointer;
+}
+.lumen-btn:active { transform: translateY(1px); }
+.lumen-btn-primary { background: var(--color-primary); color: #fff; }
+.lumen-btn-primary:hover { background: var(--color-primary-dark); }
+.lumen-btn-quiet { border: 1px solid var(--color-line); background: var(--color-surface); color: var(--color-ink); }
+.lumen-btn-quiet:hover { background: var(--color-surface-sunk); }
+
+.lumen-scroll { scrollbar-width: thin; scrollbar-color: var(--color-line) transparent; }
+
+/* island mode: a slow breath on the grid badge */
+@keyframes lumen-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+.lumen-breathe { animation: lumen-breathe 2.4s ease-in-out infinite; }
+
+@keyframes lumen-toast-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+.lumen-toast { animation: lumen-toast-in var(--duration-normal) var(--ease-out-expo); }
+
+@keyframes lumen-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.lumen-scrim { animation: lumen-fade-in var(--duration-normal) var(--ease-out-expo); }

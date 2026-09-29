@@ -1,0 +1,13 @@
+/* In-app hover card (a screen recording never shows the OS tooltip of a native `title`). */
+.lumen-hovercard {
+  position: absolute;
+  z-index: 30;
+  width: max-content;
+  max-width: 280px;
+  pointer-events: none;
+  animation: lumen-hovercard-in 140ms var(--ease-out-expo) both;
+}
+@keyframes lumen-hovercard-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}

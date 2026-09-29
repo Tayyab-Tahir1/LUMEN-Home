@@ -1,0 +1,26 @@
+/* Loaded after ../mobile.css, so these caps override its full-width sheet and Ask-drawer rules. */
+
+/* Wide screens: /m in a desktop tab stays a phone-width column, centred on the sky. */
+.mobile-root {
+  --m-max-width: 480px;
+}
+.mobile-root > [data-testid='mobile-app'] {
+  width: 100%;
+  max-width: var(--m-max-width);
+  margin-inline: auto;
+}
+.mobile-tabbar,
+.mobile-sheet-scope .lumen-drawer,
+.mobile-ask-scope [data-testid='assistant-drawer'] {
+  max-width: var(--m-max-width);
+  margin-inline: auto;
+}
+.mobile-ask-scope [data-testid='assistant-drawer'] {
+  left: 0;
+}
+@media (min-width: 520px) {
+  .mobile-root > [data-testid='mobile-app'] {
+    border-inline: 1px solid color-mix(in srgb, var(--color-line) 70%, transparent);
+    background: color-mix(in srgb, var(--color-bg) 35%, transparent);
+  }
+}

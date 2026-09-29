@@ -1,0 +1,26 @@
+# dependencies & local runtime (venv-equivalent; also holds the launcher's .runtime/stamps/)
+node_modules/
+.runtime/
+
+# build output
+.build/
+*.tsbuildinfo
+.vite/
+
+# secrets — never commit
+.env
+.env.*
+!.env.example
+
+# test & tooling artefacts
+.cache/
+playwright-report/
+coverage/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# work-in-progress screenshots from build sessions
+docs/assets/wip/

@@ -1,0 +1,89 @@
+/* Flow house: interactive objects, focus rings, badges and palette transitions. */
+
+.fh-root { user-select: none; }
+.fh-root svg { overflow: visible; }
+
+.fh-edge path { stroke-width: 1px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.fh-t { transition: fill var(--duration-mode) var(--ease-out-expo), stroke var(--duration-mode) var(--ease-out-expo); }
+.fh-glass { transition: fill var(--duration-normal) var(--ease-out-expo); }
+.fh-sleeve { transition: stroke-width var(--duration-normal) var(--ease-out-expo), stroke var(--duration-normal); }
+
+.fh-obj { cursor: pointer; outline: none; transition: transform var(--duration-fast) var(--ease-out-expo), filter var(--duration-fast); }
+.fh-obj:hover { transform: translateY(-3px); filter: drop-shadow(0 6px 6px rgb(29 26 23 / 0.18)); }
+.fh-obj:active { transform: translateY(-1px); }
+.fh-focus { fill: none; stroke: var(--color-primary); stroke-width: 2px; vector-effect: non-scaling-stroke; opacity: 0; pointer-events: none; }
+.fh-obj:focus-visible .fh-focus { opacity: 1; }
+.fh-hit { fill: transparent; stroke: none; }
+
+/* After dark the scene's cables and particles switch to the sources' on-dark tones (brand table); badges keep the
+   page skin. */
+.fh-dark svg,
+.fh-dark canvas {
+  --color-pv: var(--color-pv-glow);
+  --color-battery: var(--color-battery-glow);
+  --color-ev: var(--color-ev-glow);
+  --color-grid: var(--color-grid-glow);
+  --color-home: var(--color-home-glow);
+}
+
+@keyframes fh-pulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+.fh-pulse { animation: fh-pulse 1.8s ease-in-out infinite; }
+
+.fh-badge {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  padding: 8px 16px 8px 8px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  border: 1px solid var(--color-line);
+  box-shadow: 0 10px 24px -14px rgb(29 26 23 / 0.45), 0 1px 2px rgb(29 26 23 / 0.06);
+  backdrop-filter: blur(6px);
+  color: var(--color-ink);
+  white-space: nowrap;
+  cursor: pointer;
+  z-index: 2;
+  transition: background-color var(--duration-mode), border-color var(--duration-mode), box-shadow var(--duration-fast);
+}
+.fh-badge:hover { box-shadow: 0 12px 28px -12px rgb(29 26 23 / 0.5), 0 1px 2px rgb(29 26 23 / 0.06); }
+/* Device icon on a disc tinted in the source colour (--tone). */
+.fh-badge-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tone) 15%, var(--color-surface));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tone) 40%, transparent);
+}
+.fh-badge-text { display: flex; flex-direction: column; line-height: 1.15; }
+.fh-badge-label { font-size: 13px; font-weight: 500; color: var(--color-ink-2); }
+.fh-badge-value { display: inline-flex; align-items: baseline; margin-top: 1px; }
+.fh-badge-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 22px; font-weight: 500; letter-spacing: -0.01em; }
+.fh-badge-unit { margin-left: 4px; font-size: 13px; font-weight: 500; color: var(--color-ink-2); }
+.fh-badge-word { font-size: 18px; font-weight: 600; line-height: 1.2; }
+.fh-badge-sub { margin-top: 1px; font-size: 12px; color: var(--color-ink-2); }
+.fh-short .fh-badge-sub { display: none; }
+/* Short frames (≈ 1280×720 to 1564×784): slimmer badges so neighbours and the hero captions keep a clear gap; the
+   icon (24 px) and the value (22 px) keep their size. */
+.fh-short .fh-badge { padding: 5px 13px 5px 5px; gap: 9px; }
+.fh-short .fh-badge-icon { width: 38px; height: 38px; }
+.fh-badge-compact { padding: 4px 9px 4px 4px; gap: 7px; border-radius: 11px; }
+.fh-badge-compact .fh-badge-icon { width: 30px; height: 30px; }
+.fh-badge-compact .fh-badge-num { font-size: 15px; }
+.fh-badge-compact .fh-badge-word { font-size: 13px; }
+.fh-badge-compact .fh-badge-label { font-size: 10.5px; }
+.fh-badge-alert { border-color: var(--color-crit); background: color-mix(in srgb, var(--color-crit) 16%, var(--color-surface)); }
+
+.fh-arrow-label {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 600;
+  fill: var(--color-ink);
+  paint-order: stroke;
+  stroke: var(--color-surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
