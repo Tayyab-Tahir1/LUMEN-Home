@@ -1,0 +1,150 @@
+% Lumen Home architecture (README figure). Built with the research-diagrams skill:
+%   ~/.claude/skills/research-diagrams/scripts/build.sh docs/assets/diagrams/architecture.tex
+% Colour = role: neu launchers / contract, iface transport (HTTP, hub, commands, dispatch),
+% ctrl decision logic, safe protection, est assistant, src exogenous inputs, load state and clients.
+% Solid black = command, dashed = state broadcast, solid grey = in-process data.
+\documentclass[border=6pt]{standalone}
+\usepackage{newtxtext,newtxmath}
+\usepackage{rdiag}
+\tikzset{
+  blk/.append style={font=\small, minimum height=1.0cm},
+  lbl/.append style={font=\footnotesize},
+  dat/.style={-{Stealth[length=4pt]}, line width=0.6pt, draw=rdNeu},
+  lane/.style={line width=0.6pt, draw=rdNeu},
+}
+\begin{document}
+\begin{tikzpicture}
+% =====================================================================
+% launchers
+% =====================================================================
+\node[neu, minimum width=2.5cm] (l1) at (1.35, 0.0)  {Start Lumen\\.command · .bat\\start.sh};
+\node[neu, minimum width=2.5cm] (l2) at (1.35,-1.55) {Portable Node\\.runtime/};
+\node[neu, minimum width=2.5cm] (l3) at (1.35,-3.1)  {launch.mjs\\npm ci if needed\\build if stale};
+\draw[cmd] (l1) -- (l2);
+\draw[cmd] (l2) -- (l3);
+
+% =====================================================================
+% server (src/server)
+% =====================================================================
+\node[iface, minimum width=3.6cm] (http) at (5.6, 0.0) {HTTP server\\.build/web · /healthz · /api/urls};
+\node[ctrl,  minimum width=2.6cm] (story) at (5.0,-3.1) {Story mode\\scripted steps};
+\node[est,   minimum width=2.7cm] (ask)   at (8.0,-3.1) {Ask Lumen\\OpenAI tools\\offline fallback};
+\node[iface, minimum width=2.5cm, minimum height=3.0cm] (hub) at (12.0,-2.05)
+  {WebSocket hub\\/ws\\[4pt]snap 4\,Hz\\slow ${\leq}$\,2\,Hz\\[4pt]role gate};
+
+\draw[cmd] (l3.east) -- ++(0.45,0) |- node[pos=0.75, above, lbl] {spawn} (http.west);
+
+% hub <-> story (routed above Ask Lumen)
+\draw[cmd]  ([yshift=-0.85cm]hub.north west) -- node[above, lbl, pos=0.45] {story cmd}
+            ++(-7.25,0) coordinate (sc) -- (sc |- story.north);
+\draw[meas] ([xshift=0.5cm]story.north) |- node[below, lbl, pos=0.75] {caption}
+            ([yshift=-1.2cm]hub.north west);
+% hub <-> Ask Lumen
+\draw[cmd]  ([yshift=0.18cm]ask.east -| hub.west) -- node[above, lbl] {chat} ([yshift=0.18cm]ask.east);
+\draw[meas] ([yshift=-0.18cm]ask.east) -- node[below, lbl] {reply} ([yshift=-0.18cm]ask.east -| hub.west);
+
+% =====================================================================
+% clients (src/web)
+% =====================================================================
+\node[load, minimum width=2.9cm] (conn) at (16.3, 0.0)  {Connect + QR\\/connect};
+\node[load, minimum width=2.9cm] (desk) at (16.3,-1.25) {Desktop dashboard\\/};
+\node[load, minimum width=2.9cm] (mob)  at (16.3,-2.45) {Phone PWA\\/m};
+\node[load, minimum width=2.9cm] (cons) at (16.3,-3.65) {Operator console\\/console};
+
+\draw[dat] (http.east) -- node[above, lbl] {GET /api/urls} (conn.west);
+\foreach \c/\t in {desk/user cmds, mob/user cmds, cons/console cmds} {
+  \draw[cmd]  ([yshift=0.14cm]\c.west) -- node[above, lbl] {\t} ([yshift=0.14cm]\c.west -| hub.east);
+  \draw[meas] ([yshift=-0.14cm]\c.west -| hub.east) -- ([yshift=-0.14cm]\c.west);
+}
+
+% =====================================================================
+% simulation engine (src/sim)
+% =====================================================================
+\node[iface, minimum width=11.1cm, minimum height=0.8cm] (cmds) at (5.85,-5.55)
+  {Commands\quad validate · role check · settings · scenario events · city rebuild};
+
+% inputs
+\node[src, minimum width=2.9cm] (wx)  at (1.75,-7.0)  {Weather · sun · PV\\rain · snow on panels};
+\node[src, minimum width=2.9cm] (ld)  at (1.75,-8.45) {Loads + heat pump\\RC thermal model};
+\node[src, minimum width=2.9cm] (tar) at (1.75,-9.9)  {Tariffs\\Nord Pool · PVPC\\UA two-zone};
+% decision + physics core
+\node[ctrl,  minimum width=2.9cm] (plan) at (5.95,-7.0)  {Planner (re-plan)\\forecast $\to$ DP\\battery $\times$ EV};
+\node[ctrl,  minimum width=2.9cm] (ctl)  at (5.95,-8.45) {Controller\\plan step · island};
+\node[iface, minimum width=2.9cm] (disp) at (5.95,-9.9)  {Flow dispatch\\Lumen + baseline};
+\node[safe,  minimum width=2.7cm] (sg)   at (9.65,-8.45) {Storm Guard\\pre-charge};
+\node[safe,  minimum width=2.7cm] (out)  at (9.65,-9.9)  {Outage engine\\island sims · shed};
+% outputs (state)
+\node[load, minimum width=3.1cm] (fc)   at (13.7,-7.0)  {Forecast · plan\\36 h, P10--P90};
+\node[load, minimum width=3.1cm] (dec)  at (13.7,-8.45) {Decision feed\\plan · outage · storm};
+\node[load, minimum width=3.1cm] (snap) at (13.7,-9.9)  {Snapshot\\flows · SoC · autonomy};
+\node[load, minimum width=3.1cm] (hist) at (13.7,-11.35){History · bill\\last 24 h vs baseline};
+
+% commands -> engine
+\draw[dat] (wx.north |- cmds.south) -- node[right, lbl] {scenario} (wx.north);
+\draw[dat] (plan.north |- cmds.south) -- node[right, lbl] {settings} (plan.north);
+
+% inputs bus
+\coordinate (bus) at (3.75,0);
+\foreach \n in {wx, ld, tar} \draw[lane] (\n.east) -- (\n.east -| bus);
+\draw[lane] (wx.east -| bus) -- (tar.east -| bus);
+\draw[dat] (plan.west -| bus) -- node[above, lbl, pos=0.45] {} (plan.west);
+\draw[dat] (disp.west -| bus) -- (disp.west);
+\node[junction] at (plan.west -| bus) {};
+\node[junction] at (ld.east -| bus) {};
+\node[junction] at (disp.west -| bus) {};
+
+% main path
+\draw[dat] (plan) -- (ctl);
+\draw[dat] (ctl) -- node[left, lbl] {modes} (disp);
+% Storm Guard
+\draw[dat] (sg.west) -- (ctl.east);
+\draw[dat] ([xshift=-0.5cm]sg.north) |- node[pos=0.75, below, lbl] {DP limit} ([yshift=-0.22cm]plan.east);
+% planner -> outputs and outage engine
+\draw[dat] ([yshift=0.22cm]plan.east) -- ([yshift=0.22cm]plan.east -| fc.west);
+\coordinate (hz) at (11.75,0);
+\node[junction] at ([yshift=0.22cm]plan.east -| hz) {};
+\draw[dat] ([yshift=0.22cm]plan.east -| hz) |- node[pos=0.12, left, lbl] {horizon} ([yshift=0.25cm]out.east);
+\draw[dat] (fc) -- node[right, lbl] {explain} (dec);
+% outage engine
+\draw[dat] (out.west) -- node[above, lbl] {shed} (disp.east);
+\draw[dat] ([yshift=-0.12cm]out.east) -- ([yshift=-0.12cm]out.east -| snap.west);
+% dispatch -> state
+\draw[dat] (disp.south) |- node[pos=0.75, below, lbl] {ledger} (hist.west);
+\coordinate (lg) at (12.0,0);
+\node[junction] at (hist.west -| lg) {};
+\draw[dat] (hist.west -| lg) |- ([yshift=-0.35cm]snap.west);
+
+% =====================================================================
+% hub <-> engine and story / Ask Lumen -> commands
+% =====================================================================
+\draw[cmd] (story.south) -- node[right, lbl] {apply} (story.south |- cmds.north);
+\draw[cmd] (ask.south)   -- node[right, lbl] {on confirm} (ask.south |- cmds.north);
+\draw[cmd] ([xshift=-0.85cm]hub.south) -- node[left, lbl, pos=0.55] {cmd} ([xshift=-0.85cm]hub.south |- cmds.north);
+\draw[cmd] ([xshift=0.05cm]hub.south) -- ([xshift=0.05cm]hub.south |- 0,-4.95) node[lbl, anchor=north west, xshift=0.5mm] {tick(dt), 250\,ms};
+% state bus: every output -> hub
+\coordinate (sb) at (15.75,0);
+\foreach \n in {fc, dec, snap, hist} \draw[meas, -] (\n.east) -- (\n.east -| sb);
+\draw[meas] (hist.east -| sb) -- (sb |- 0,-4.6) -| ([xshift=0.85cm]hub.south);
+\foreach \n in {fc, dec, snap} \node[junction] at (\n.east -| sb) {};
+\node[lbl, anchor=west, align=left] at (15.85,-5.6) {snap ·\\slow parts};
+
+% =====================================================================
+% frames
+% =====================================================================
+\begin{scope}[on background layer]
+  \node[group=rdNeu,   fit=(l1)(l3),                label={[grouplbl=rdNeu]above:launchers}] {};
+  \node[group=rdIface, fit=(http)(story)(ask)(hub),  label={[grouplbl=rdIface]above:server · src/server}] {};
+  \node[group=rdLoad,  fit=(conn)(cons),             label={[grouplbl=rdLoad]above:clients · src/web}] {};
+  \node[group=rdCtrl,  fit=(cmds)(wx)(tar)(hist)(fc), label={[grouplbl=rdCtrl, anchor=south west]north west:simulation engine · src/sim}] (eng) {};
+\end{scope}
+
+% =====================================================================
+% contract band
+% =====================================================================
+\node[neu, anchor=north west, minimum width=17.7cm, minimum height=0.75cm]
+  (contract) at ([yshift=-0.35cm]eng.south west -| 0.0,0)
+  {src/shared/contract.ts\quad wire protocol v1 · Command · ServerMessage · SimSnapshot · SimSlowState\quad (shared by sim, server and web)};
+
+\rdlegend{([yshift=-0.45cm]contract.south west)}{cmd/command, meas/state broadcast, dat/in-process data}
+\end{tikzpicture}
+\end{document}
