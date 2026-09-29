@@ -1,0 +1,232 @@
+% rdiag.sty -- shared styles, palette and flat icons for research diagrams.
+% Usage (standalone figure):  \usepackage{rdiag}   or   \usepackage[mono]{rdiag}
+% The build script copies this file next to the figure, so every figure folder rebuilds on its own.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{rdiag}[2026/09/27 research diagram styles]
+
+\newif\ifrd@mono \rd@monofalse
+\DeclareOption{mono}{\rd@monotrue}
+\ProcessOptions\relax
+
+\RequirePackage{tikz}
+\RequirePackage{graphicx}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,backgrounds,shapes.geometric,
+                shapes.misc,decorations.pathmorphing}
+
+% ---------------------------------------------------------------------------
+% Semantic palette.  Fill = light tint, draw = saturated edge.
+%   src   source / primary / shore side        est   estimator / observer
+%   load  load / secondary / vessel side       iface physical interface / coupler
+%   ctrl  controller / decision logic          neu   neutral / auxiliary
+%   safe  safety layer / constraint            dist  disturbance arrows
+% ---------------------------------------------------------------------------
+\ifrd@mono
+  \definecolor{rdSrc}{gray}{0.15}   \definecolor{rdSrcL}{gray}{0.95}
+  \definecolor{rdLoad}{gray}{0.15}  \definecolor{rdLoadL}{gray}{0.88}
+  \definecolor{rdCtrl}{gray}{0.15}  \definecolor{rdCtrlL}{gray}{0.97}
+  \definecolor{rdSafe}{gray}{0.15}  \definecolor{rdSafeL}{gray}{0.84}
+  \definecolor{rdEst}{gray}{0.15}   \definecolor{rdEstL}{gray}{0.92}
+  \definecolor{rdIface}{gray}{0.15} \definecolor{rdIfaceL}{gray}{0.80}
+  \definecolor{rdNeu}{gray}{0.15}   \definecolor{rdNeuL}{gray}{1.00}
+  \definecolor{rdDist}{gray}{0.10}
+\else
+  \definecolor{rdSrc}{HTML}{17A589}   \definecolor{rdSrcL}{HTML}{D1F2EB}
+  \definecolor{rdLoad}{HTML}{1F3A5F}  \definecolor{rdLoadL}{HTML}{D6E4F0}
+  \definecolor{rdCtrl}{HTML}{B7950B}  \definecolor{rdCtrlL}{HTML}{FCF3CF}
+  \definecolor{rdSafe}{HTML}{C0392B}  \definecolor{rdSafeL}{HTML}{FADBD8}
+  \definecolor{rdEst}{HTML}{7D3C98}   \definecolor{rdEstL}{HTML}{E8DAEF}
+  \definecolor{rdIface}{HTML}{E67E22} \definecolor{rdIfaceL}{HTML}{FDEBD0}
+  \definecolor{rdNeu}{HTML}{5D6D7E}   \definecolor{rdNeuL}{HTML}{F2F3F4}
+  \definecolor{rdDist}{HTML}{922B21}
+\fi
+% scene colours (flat-icon illustrations; unaffected by mono)
+\definecolor{rdSky}{HTML}{EAF5FC}    \definecolor{rdSeaTop}{HTML}{5DADE2}
+\definecolor{rdSeaBot}{HTML}{1B4F72} \definecolor{rdHull}{HTML}{1F3A5F}
+\definecolor{rdAntifoul}{HTML}{C0392B} \definecolor{rdWin}{HTML}{85C1E9}
+\definecolor{rdQuay}{HTML}{A6ACAF}   \definecolor{rdQuayDk}{HTML}{717D7E}
+\definecolor{rdCharger}{HTML}{17A589} \definecolor{rdPad}{HTML}{F39C12}
+\definecolor{rdBatt}{HTML}{27AE60}   \definecolor{rdGrass}{HTML}{7DCEA0}
+\definecolor{rdRoof}{HTML}{C0392B}   \definecolor{rdWall}{HTML}{FDFEFE}
+\definecolor{rdPanel}{HTML}{1B4F72}  \definecolor{rdSteel}{HTML}{566573}
+
+% ---------------------------------------------------------------------------
+% Generic styles
+% ---------------------------------------------------------------------------
+\tikzset{
+  every picture/.append style={font=\small, line width=0.5pt},
+  lbl/.style   ={font=\footnotesize},
+  tag/.style   ={font=\footnotesize, fill=white, fill opacity=0.9, text opacity=1,
+                 rounded corners=1.5pt, inner sep=1.5pt},
+  % boxes -------------------------------------------------------------------
+  blk/.style   ={draw, line width=0.7pt, rounded corners=2pt, align=center,
+                 minimum height=0.95cm, minimum width=1.6cm, inner sep=3pt,
+                 font=\footnotesize},
+  src/.style   ={blk, fill=rdSrcL,   draw=rdSrc},
+  load/.style  ={blk, fill=rdLoadL,  draw=rdLoad},
+  ctrl/.style  ={blk, fill=rdCtrlL,  draw=rdCtrl},
+  safe/.style  ={blk, fill=rdSafeL,  draw=rdSafe},
+  est/.style   ={blk, fill=rdEstL,   draw=rdEst},
+  iface/.style ={blk, fill=rdIfaceL, draw=rdIface},
+  neu/.style   ={blk, fill=rdNeuL,   draw=rdNeu},
+  pill/.style  ={draw=rdCtrl, fill=white, rounded corners=5pt, line width=0.5pt,
+                 minimum width=1.9cm, minimum height=0.42cm, font=\footnotesize, inner sep=1pt},
+  % containers: \node[group=rdSrc, fit=(a)(b), label={[grouplbl=rdSrc]above:shore}] {};
+  group/.style ={draw=#1, dashed, line width=0.5pt, rounded corners=3pt, inner sep=5pt},
+  grouplbl/.style={font=\footnotesize\itshape, text=#1},
+  % arrows ------------------------------------------------------------------
+  arr/.style   ={-{Stealth[length=4.5pt]}, line width=0.8pt},
+  flow/.style  ={-{Stealth[length=4.5pt]}, line width=0.9pt},
+  cmd/.style   ={-{Stealth[length=4.5pt]}, line width=0.7pt},
+  meas/.style  ={-{Stealth[length=4.5pt]}, dashed, line width=0.6pt},
+  link/.style  ={{Stealth[length=4.5pt]}-{Stealth[length=4.5pt]}, dashed, line width=0.6pt},
+  dist/.style  ={-{Stealth[length=4.5pt]}, line width=0.8pt, draw=rdDist, text=rdDist},
+  darr/.style  ={{Stealth[length=4pt]}-{Stealth[length=4pt]}, line width=0.7pt, draw=rdDist, text=rdDist},
+  junction/.style={circle, fill, inner sep=0pt, minimum size=3pt},
+  % flowchart shapes --------------------------------------------------------
+  fc/.style    ={draw, line width=0.7pt, align=center, font=\footnotesize,
+                 minimum height=0.8cm, text width=3.0cm, inner sep=3pt},
+  term/.style  ={fc, rounded rectangle, fill=rdNeuL, draw=rdNeu, text width=2.4cm},
+  proc/.style  ={fc, rectangle, rounded corners=1.5pt, fill=rdSrcL, draw=rdSrc},
+  dec/.style   ={fc, diamond, aspect=2.0, fill=rdCtrlL, draw=rdCtrl, text width=2.2cm, inner sep=1pt},
+  io/.style    ={fc, trapezium, trapezium left angle=72, trapezium right angle=108,
+                 trapezium stretches body, fill=rdLoadL, draw=rdLoad, text width=2.6cm},
+  sub/.style   ={proc, fill=rdEstL, draw=rdEst,
+                 path picture={\draw[rdEst, line width=0.6pt]
+                   ([xshift=5pt]path picture bounding box.north west) --
+                   ([xshift=5pt]path picture bounding box.south west)
+                   ([xshift=-5pt]path picture bounding box.north east) --
+                   ([xshift=-5pt]path picture bounding box.south east);}},
+  store/.style ={fc, cylinder, shape border rotate=90, aspect=0.18, fill=rdIfaceL,
+                 draw=rdIface, text width=2.2cm},
+  note/.style  ={font=\footnotesize\itshape, text=rdNeu, align=left},
+  yes/.style   ={font=\footnotesize, text=rdSrc!70!black, pos=0.35},
+  no/.style    ={font=\footnotesize, text=rdSafe!80!black, pos=0.35},
+  phase/.style ={draw=rdNeu, dashed, line width=0.5pt, rounded corners=3pt, inner sep=6pt},
+  phaselbl/.style={font=\footnotesize\bfseries, text=rdNeu},
+}
+
+% ---------------------------------------------------------------------------
+% Flat icons (pics).  Place with  \pic[scale=s] at (x,y) {name};
+% Stated sizes are at scale=1; the origin is given for each.
+% ---------------------------------------------------------------------------
+\tikzset{
+  % lightning bolt, ~0.26 x 0.64, centred.   {bolt} (white) or {bolt=<colour>}
+  bolt/.pic={\fill[white,#1] (0.05,0.32) -- (-0.12,0.0) -- (0.0,0.0) -- (-0.06,-0.32)
+               -- (0.13,0.05) -- (0.01,0.05) -- cycle;},
+  % radio waves opening to the right, radius 0.38, origin at emitter.  {rf} (black) or {rf=<colour>}
+  rf/.pic={\foreach \r in {0.14,0.26,0.38}
+             \draw[line width=0.6pt, black, #1] (-35:\r) arc[start angle=-35, end angle=35, radius=\r];},
+  % battery, 1.4 x 0.75, origin bottom-left.
+  battery/.pic={\fill[white, rounded corners=1.5pt] (0,0) rectangle (1.4,0.75);
+                \fill[rdBatt, rounded corners=1pt] (0.08,0.08) rectangle (1.32,0.67);
+                \fill[white] (1.4,0.25) rectangle (1.5,0.5);
+                \pic at (0.7,0.375) {bolt=white};},
+  % charger cabinet, 1.3 x 1.4 (+ antenna), origin bottom-left.
+  charger/.pic={\fill[rdCharger, rounded corners=3pt] (0,0) rectangle (1.3,1.4);
+                \fill[white, rounded corners=1pt] (0.2,0.95) rectangle (1.1,1.25);
+                \pic at (0.65,0.5) {bolt=white};
+                \draw[rdCharger!60!black, line width=0.9pt] (1.15,1.4) -- (1.15,1.7);
+                \pic at (1.2,1.7) {rf=rdCharger!60!black};},
+  % transmission pylon, 0.84 x 1.75, origin at base centre.
+  pylon/.pic={\begin{scope}[line width=0.6pt, draw=rdSteel]
+                \draw (-0.3,0) -- (0,1.75) -- (0.3,0);
+                \draw (-0.42,1.2) -- (0.42,1.2) (-0.32,1.5) -- (0.32,1.5);
+                \draw (-0.22,0.4) -- (0.17,1.0) (0.22,0.4) -- (-0.17,1.0) (-0.08,1.2) -- (0.08,1.5);
+              \end{scope}},
+  % WPT pad (vertical), 0.16 x 1.3, origin bottom-left.
+  pad/.pic={\fill[rdPad, rounded corners=1pt] (0,0) rectangle (0.16,1.3);},
+  % ship, ~8.4 long x 2.9 above waterline, origin at waterline, bow end (left).
+  ship/.pic={\fill[rdAntifoul] (0.25,-0.1) .. controls (0.55,-0.75) and (1.0,-0.85) .. (1.7,-0.9)
+                  -- (8.4,-0.8) -- (8.4,-0.1) -- cycle;
+             \fill[rdHull] (0.0,1.35) -- (8.4,1.35) -- (8.4,-0.1) -- (0.25,-0.1)
+                  .. controls (0.12,0.4) and (0.05,0.9) .. cycle;
+             \draw[white, line width=0.8pt] (0.1,1.12) -- (8.4,1.12);
+             \fill[white] (4.6,1.35) rectangle (7.7,2.25);
+             \fill[white] (5.3,2.25) rectangle (7.4,2.9);
+             \draw[rdQuayDk, line width=0.4pt] (4.6,1.35) rectangle (7.7,2.25) (5.3,2.25) rectangle (7.4,2.9);
+             \foreach \x in {5.5,5.95,6.4,6.85} \fill[rdWin, rounded corners=0.5pt] (\x,2.47) rectangle ++(0.32,0.25);
+             \foreach \x in {4.8,5.25,5.7,6.15,6.6,7.05} \fill[rdWin] (\x,1.65) circle (0.09);
+             \fill[rdAntifoul] (4.85,2.25) rectangle (5.15,2.75);
+             \fill[rdHull] (4.85,2.62) rectangle (5.15,2.75);
+             \draw[rdHull, line width=0.9pt] (6.9,2.9) -- (6.9,3.45);
+             \pic at (6.95,3.45) {rf=rdHull};},
+  % solar panel on a stand, ~1.6 x 1.1, origin at stand foot.
+  solar/.pic={\draw[rdSteel, line width=0.9pt] (0,0) -- (0,0.45);
+              \fill[rdPanel] (-0.8,0.35) -- (0.6,0.35) -- (0.8,1.05) -- (-0.6,1.05) -- cycle;
+              \foreach \t in {0.25,0.5,0.75} \draw[white, line width=0.4pt]
+                   ($(-0.8,0.35)!\t!(0.6,0.35)$) -- ($(-0.6,1.05)!\t!(0.8,1.05)$);
+              \draw[white, line width=0.4pt] (-0.7,0.7) -- (0.7,0.7);},
+  % wind turbine, height 2.2, origin at tower base.
+  turbine/.pic={\fill[rdNeuL!60!rdSteel] (-0.07,0) -- (0.07,0) -- (0.03,1.8) -- (-0.03,1.8) -- cycle;
+                \foreach \a in {90,210,330} \fill[white, draw=rdSteel, line width=0.3pt, rotate around={\a:(0,1.8)}]
+                     (0,1.8) -- (0.06,1.9) -- (0.0,2.6) -- (-0.04,1.9) -- cycle;
+                \fill[rdSteel] (0,1.8) circle (0.06);},
+  % house, 1.4 x 1.3, origin bottom-left.
+  house/.pic={\fill[rdWall, draw=rdQuayDk, line width=0.4pt] (0,0) rectangle (1.4,0.8);
+              \fill[rdRoof] (-0.12,0.8) -- (0.7,1.3) -- (1.52,0.8) -- cycle;
+              \fill[rdQuayDk] (0.55,0) rectangle (0.85,0.45);
+              \fill[rdWin] (0.12,0.42) rectangle (0.4,0.65) (1.0,0.42) rectangle (1.28,0.65);},
+  % electric car, ~1.8 x 0.8, origin at ground, rear end.
+  ev/.pic={\fill[rdLoad, rounded corners=3pt] (0,0.15) rectangle (1.8,0.5);
+           \fill[rdLoad, rounded corners=4pt] (0.35,0.45) -- (0.55,0.8) -- (1.3,0.8) -- (1.5,0.45) -- cycle;
+           \fill[rdWin] (0.6,0.52) -- (0.72,0.73) -- (0.9,0.73) -- (0.9,0.52) -- cycle
+                        (0.98,0.52) -- (0.98,0.73) -- (1.24,0.73) -- (1.38,0.52) -- cycle;
+           \foreach \x in {0.4,1.4} {\fill[black!80] (\x,0.15) circle (0.15); \fill[white] (\x,0.15) circle (0.06);}
+           \pic[scale=0.45] at (0.9,0.32) {bolt=rdBatt};},
+  % controller chip, 0.9 x 0.9 body, origin centre.   {chip=<label>}  e.g. {chip=MCU}
+  chip/.pic={\foreach \i in {-0.3,-0.1,0.1,0.3} {
+               \draw[rdSteel, line width=0.8pt] (\i,0.45) -- (\i,0.6) (\i,-0.45) -- (\i,-0.6)
+                                                (0.45,\i) -- (0.6,\i) (-0.45,\i) -- (-0.6,\i);}
+             \fill[rdLoad, rounded corners=1.5pt] (-0.45,-0.45) rectangle (0.45,0.45);
+             \node[text=white, font=\scriptsize\bfseries] at (0,0) {#1};},
+  % cloud, ~1.4 x 0.8, origin centre.
+  cloud/.pic={\fill[white] (-0.45,-0.15) circle (0.3) (0,0.1) circle (0.4) (0.45,-0.12) circle (0.32);
+              \fill[white, rounded corners=0.15cm] (-0.75,-0.45) rectangle (0.77,-0.1);},
+}
+
+% ---------------------------------------------------------------------------
+% Real icons fetched with scripts/fetch_icon.py into ./icons/ (PDF vector, or PNG for gradient icons).
+%   \rdicon{ship}            1.1 cm icon      \rdicon[1.6cm]{ship}   custom size
+%   \node[card=rdSrc] (pv) at (0,0) {\rdicon{sun}\\PV array};      icon + keyword label in a card
+%   \node[bare] at (x,y) {\rdicon[2cm]{ship}};                      icon without a frame
+% Change the folder with \renewcommand{\rdicondir}{path/to/icons}.
+% ---------------------------------------------------------------------------
+\newcommand{\rdicondir}{icons}
+\newcommand{\rdicon}[2][1.1cm]{\includegraphics[width=#1,height=#1,keepaspectratio]{\rdicondir/#2}}
+\tikzset{
+  card/.style ={draw=#1, fill=white, line width=0.7pt, rounded corners=3pt, align=center,
+                font=\footnotesize, inner sep=3pt, minimum width=1.9cm, minimum height=1.85cm},
+  card/.default=rdNeu,
+  bare/.style ={inner sep=0pt, align=center, font=\footnotesize},
+  layer/.style={fill=#1, rounded corners=5pt, inner sep=7pt},
+  layerlbl/.style={font=\footnotesize\bfseries, text=#1},
+}
+
+% Sea strip with crests:  \rdsea{x0}{x1}{y-surface}{y-bottom}
+\newcommand{\rdsea}[4]{%
+  \shade[top color=rdSeaTop, bottom color=rdSeaBot, opacity=0.88] (#1,#4) rectangle (#2,#3);
+  \pgfmathsetmacro{\rd@a}{#1}\pgfmathsetmacro{\rd@b}{#1+1}\pgfmathsetmacro{\rd@stop}{#2-0.5}%
+  \foreach \x in {\rd@a,\rd@b,...,\rd@stop}
+    \fill[white, opacity=0.9] (\x,#3) .. controls ++(0.25,0.14) and ++(-0.25,0.14) .. ++(0.5,0)
+         .. controls ++(-0.2,0.06) and ++(0.2,0.06) .. ++(-0.5,0) -- cycle;}
+
+% Quay / wall block with stone courses:  \rdquay{x0}{x1}{y-top}{y-bottom}
+\newcommand{\rdquay}[4]{%
+  \fill[rdQuay] (#1,#4) rectangle (#2,#3);
+  \fill[rdQuayDk] (#1,#3-0.25) rectangle (#2,#3);
+  \foreach \i in {1,...,8} {\pgfmathsetmacro{\rd@y}{#3-0.25-0.7*\i}%
+     \ifdim\rd@y pt>#4pt \draw[white, opacity=0.35] (#1,\rd@y) -- (#2,\rd@y);\fi}}
+
+% One-row key of the line styles a figure uses, so the caption stays short:
+%   \rdlegend{(x,y)}{cmd/action, meas/measurement, link/comms, dist/disturbance}
+% Draw it after everything else, e.g. at ([yshift=-3mm]current bounding box.south west).
+% List only the styles the figure uses; brace a label that contains a comma: cmd/{a, b}.
+\newcommand{\rdlegend}[2]{%
+  \coordinate (rd@lg) at #1;
+  \foreach \rd@st/\rd@tx in {#2} {%
+    \draw[\rd@st] (rd@lg) -- ++(0.8,0) coordinate (rd@lge);
+    \node[lbl, anchor=west, inner sep=2pt] (rd@lgt) at (rd@lge) {\rd@tx};
+    \coordinate (rd@lg) at ([xshift=4mm]rd@lgt.east);
+  }}
+
+\endinput
